@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Upload, Trash2, Shield, Loader2, AlertTriangle, FileText, CheckCircle } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Upload, Trash2, Shield, Loader2, AlertTriangle, FileText, CheckCircle, Database } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDropzone } from 'react-dropzone';
 import { apiService } from '../services/api';
@@ -10,6 +10,28 @@ const AdminPanel = () => {
     const [resetting, setResetting] = useState(false);
     const [showResetConfirm, setShowResetConfirm] = useState(false);
     const [status, setStatus] = useState({ type: '', message: '' });
+
+    const [documents, setDocuments] = useState([]);
+    const [loadingDocs, setLoadingDocs] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+
+    const fetchDocuments = useCallback(async () => {
+        setLoadingDocs(true);
+        try {
+            const response = await apiService.listDocuments();
+            setDocuments(response.data);
+        } catch (error) {
+            console.error('Failed to fetch documents:', error);
+            setStatus({ type: 'error', message: 'Failed to load documents.' });
+        } finally {
+            setLoadingDocs(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (activeTab === 'documents') fetchDocuments();
+    }, [activeTab, fetchDocuments]);
 
     const onDrop = async (acceptedFiles) => {
         if (acceptedFiles.length === 0) return;
@@ -51,10 +73,37 @@ const AdminPanel = () => {
         try {
             await apiService.resetSystem();
             setStatus({ type: 'success', message: 'Knowledge base has been completely reset.' });
+            if (activeTab === 'documents') fetchDocuments();
         } catch (error) {
             setStatus({ type: 'error', message: 'Reset failed. Check backend.' });
         } finally {
             setResetting(false);
+        }
+    };
+
+    const handleDeleteDocument = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
+        try {
+            await apiService.deleteDocument(deleteTarget);
+            setDocuments((prev) => prev.filter((d) => d.source !== deleteTarget));
+            setStatus({ type: 'success', message: `Deleted: ${deleteTarget}` });
+        } catch (error) {
+            setStatus({ type: 'error', message: `Failed to delete: ${deleteTarget}` });
+        } finally {
+            setDeleting(false);
+            setDeleteTarget(null);
+        }
+    };
+
+    const formatDate = (dateStr) => {
+        if (!dateStr) return '—';
+        try {
+            return new Date(dateStr).toLocaleDateString('en-US', {
+                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+        } catch {
+            return dateStr;
         }
     };
 
@@ -77,6 +126,12 @@ const AdminPanel = () => {
                         className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${activeTab === 'upload' ? 'bg-neon-cyan text-slate-950 shadow-neon-cyan' : 'text-slate-400 hover:text-white'}`}
                     >
                         Upload Logic
+                    </button>
+                    <button
+                        onClick={() => { setActiveTab('documents'); }}
+                        className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${activeTab === 'documents' ? 'bg-neon-cyan text-slate-950 shadow-neon-cyan' : 'text-slate-400 hover:text-white'}`}
+                    >
+                        Documents
                     </button>
                     <button
                         onClick={() => setActiveTab('system')}
@@ -103,6 +158,75 @@ const AdminPanel = () => {
                                 <p className="text-xs text-slate-500 mt-1">Supports PDF, TXT, MD</p>
                             </div>
                         </div>
+
+                        {status.message && (
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                className={`flex items-center gap-3 p-4 rounded-xl text-sm ${status.type === 'success' ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}
+                            >
+                                {status.type === 'success' ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}
+                                {status.message}
+                            </motion.div>
+                        )}
+                    </div>
+                ) : activeTab === 'documents' ? (
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-white font-bold flex items-center gap-2">
+                                <Database size={18} className="text-neon-cyan" />
+                                Stored Documents
+                                <span className="text-sm font-normal text-slate-400">({documents.length})</span>
+                            </h3>
+                            <button
+                                onClick={fetchDocuments}
+                                disabled={loadingDocs}
+                                className="text-xs text-neon-cyan hover:text-white transition-colors disabled:opacity-50"
+                            >
+                                {loadingDocs ? 'Loading...' : 'Refresh'}
+                            </button>
+                        </div>
+
+                        {loadingDocs ? (
+                            <div className="flex items-center justify-center py-12">
+                                <Loader2 className="text-neon-cyan animate-spin" size={32} />
+                            </div>
+                        ) : documents.length === 0 ? (
+                            <div className="border border-white/10 rounded-2xl p-8 text-center">
+                                <FileText size={32} className="text-slate-500 mx-auto mb-3" />
+                                <p className="text-slate-400 text-sm">No documents uploaded yet.</p>
+                                <p className="text-xs text-slate-600 mt-1">Upload files using the Upload Logic tab.</p>
+                            </div>
+                        ) : (
+                            <div className="space-y-2">
+                                {documents.map((doc) => (
+                                    <div key={doc.source} className="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl p-3 hover:bg-white/10 transition-all group">
+                                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                                            <FileText size={18} className="text-neon-cyan shrink-0" />
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-sm text-slate-200 truncate font-medium">{doc.source}</p>
+                                                <div className="flex items-center gap-3 text-[11px] text-slate-500 mt-0.5">
+                                                    <span>{doc.chunk_count} chunks</span>
+                                                    {doc.upload_date && (
+                                                        <>
+                                                            <span className="text-slate-600">|</span>
+                                                            <span>{formatDate(doc.upload_date)}</span>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button
+                                            onClick={() => setDeleteTarget(doc.source)}
+                                            className="p-2 rounded-lg text-red-400 hover:bg-red-500/20 hover:text-red-300 opacity-0 group-hover:opacity-100 transition-all"
+                                            title={`Delete ${doc.source}`}
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
 
                         {status.message && (
                             <motion.div
@@ -168,6 +292,45 @@ const AdminPanel = () => {
                                     className="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl shadow-lg shadow-red-500/30 hover:bg-red-600 active:scale-95"
                                 >
                                     Confirm Reset
+                                </button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+
+                {deleteTarget && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-slate-950/80 backdrop-blur-sm"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.9, y: 20 }}
+                            animate={{ scale: 1, y: 0 }}
+                            className="glass p-8 rounded-3xl w-full max-w-sm border border-red-500/30"
+                        >
+                            <div className="flex items-center gap-3 text-red-500 mb-4">
+                                <AlertTriangle size={24} />
+                                <h3 className="text-xl font-bold">Delete Document</h3>
+                            </div>
+                            <p className="text-slate-400 mb-8 leading-relaxed break-all">
+                                Are you sure you want to delete <span className="text-slate-200 font-medium">{deleteTarget}</span>? This will remove all its chunks from the vector store.
+                            </p>
+                            <div className="flex gap-3">
+                                <button
+                                    onClick={() => setDeleteTarget(null)}
+                                    disabled={deleting}
+                                    className="flex-1 py-3 bg-white/5 text-slate-300 font-bold rounded-xl hover:bg-white/10 disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleDeleteDocument}
+                                    disabled={deleting}
+                                    className="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl shadow-lg shadow-red-500/30 hover:bg-red-600 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                                >
+                                    {deleting ? <Loader2 size={18} className="animate-spin" /> : 'Delete'}
                                 </button>
                             </div>
                         </motion.div>

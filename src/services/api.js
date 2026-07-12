@@ -27,6 +27,10 @@ export const apiService = {
     resetSystem: () => api.delete('/documents/reset'),
 
     getStats: () => api.get('/documents/stats'),
+
+    listDocuments: () => api.get('/documents/list'),
+
+    deleteDocument: (source) => api.delete(`/documents/${encodeURIComponent(source)}`),
 };
 
 export default api;

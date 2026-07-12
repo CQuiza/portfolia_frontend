@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { Send, Bot, User, Minimize2, X, Info, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { apiService } from '../services/api';
 
 const Chatbot = forwardRef((props, ref) => {
@@ -107,7 +109,11 @@ const Chatbot = forwardRef((props, ref) => {
                             </div>
                             <div className={`space-y-2`}>
                                 <div className={`p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'user' ? 'bg-slate-800 text-slate-200 rounded-tr-none' : 'bg-white/5 text-slate-300 rounded-tl-none border border-white/5'}`}>
-                                    {msg.content}
+                                    {msg.role === 'user' ? msg.content : (
+                                        <div className="markdown-content">
+                                            <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                                        </div>
+                                    )}
 
                                     {msg.tool && (
                                         <div className="mt-3 flex items-center gap-2">
