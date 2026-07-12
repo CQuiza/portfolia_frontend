@@ -75,6 +75,13 @@ const Home = () => {
             date: "Jun 30, 2025",
             url: "https://www.mdpi.com/2073-445X/14/7/1376",
             pdf: "/public/documents/papers/land-14-01376-v2.pdf"
+        },
+        {
+            title: "RESCUE-5G: Desarrollo de un sistema distribuido para la representación geoespacial de la calidad de red 5G y detección automática de residuos flotantes mediante USVs en entornos portuarios",
+            journal: "Master's Thesis — Universitat Politècnica de València",
+            date: "Jun 16, 2026",
+            url: "https://riunet.upv.es/entities/publication/6345d406-2991-4a2b-b7dd-89db8b23c208",
+            pdf: "/public/documents/papers/Quiza-RESCUE-5G.pdf"
         }
     ];
 
