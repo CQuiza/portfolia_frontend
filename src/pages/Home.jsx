@@ -7,7 +7,7 @@ import {
     ExternalLink, Github, Mail, ChevronRight, Terminal,
     MapPin, Globe, BookOpen, Download, Linkedin, Send,
     Code2, Cpu, Database, Layers, Eye, Ship, Bot, Sparkles,
-    GraduationCap, Network, PlayCircle
+    GraduationCap, Network, PlayCircle, Satellite
 } from 'lucide-react';
 
 const Home = () => {
@@ -76,6 +76,14 @@ const Home = () => {
             icon: <Network size={24} />,
             url: "https://nexo.cristhianquiza.com",
             demoUrl: "https://acme.nexo.cristhianquiza.com",
+            production: true
+        },
+        {
+            title: 'GNFIX',
+            desc: 'Platform that automates GNSS data pipelines, post-processes coordinates with minimal inputs, and geotags photogrammetric flight images using RTKLIB and official Colombian data sources.',
+            tags: ['RTKLib', 'FastAPI', 'RabbitMQ', 'MinIO', 'Celery', 'PostGIS', 'Loki', 'Grafana', 'Sentry', 'nginx', 'ReactJS'],
+            icon: <Satellite size={24} />,
+            url: "https://gnfix.cristhianquiza.com",
             production: true
         }
     ];
