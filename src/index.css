@@ -40,17 +40,19 @@
   }
 
   .production-card {
-    border-color: rgba(0, 240, 255, 0.3);
+    border-color: rgba(0, 240, 255, 0.4);
     box-shadow:
-      0 0 22px -8px rgba(0, 240, 255, 0.35),
-      inset 0 0 18px -14px rgba(0, 240, 255, 0.35);
+      0 0 26px -5px rgba(0, 240, 255, 0.6),
+      0 0 50px -20px rgba(0, 240, 255, 0.45),
+      inset 0 0 24px -12px rgba(0, 240, 255, 0.55);
   }
 
   .production-card:hover {
-    border-color: rgba(0, 240, 255, 0.55);
+    border-color: rgba(0, 240, 255, 0.7);
     box-shadow:
-      0 0 30px -6px rgba(0, 240, 255, 0.45),
-      inset 0 0 22px -12px rgba(0, 240, 255, 0.45);
+      0 0 34px -4px rgba(0, 240, 255, 0.75),
+      0 0 65px -18px rgba(0, 240, 255, 0.55),
+      inset 0 0 28px -10px rgba(0, 240, 255, 0.7);
   }
 }
 
