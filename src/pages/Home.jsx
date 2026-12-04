@@ -6,7 +6,8 @@ import { useAuth } from '../context/AuthContext';
 import {
     ExternalLink, Github, Mail, ChevronRight, Terminal,
     MapPin, Globe, BookOpen, Download, Linkedin, Send,
-    Code2, Cpu, Database, Layers, Eye, Ship, Bot, Sparkles
+    Code2, Cpu, Database, Layers, Eye, Ship, Bot, Sparkles,
+    GraduationCap, Network, PlayCircle
 } from 'lucide-react';
 
 const Home = () => {
@@ -14,7 +15,7 @@ const Home = () => {
     const chatbotRef = useRef(null);
 
     const handleEmailClick = () => {
-        window.location.href = "mailto:crtquiza@gmail.com";
+        window.location.href = "mailto:contacto@cristhianquiza.com";
     };
 
     const handleAskBot = (projectTitle) => {
@@ -50,7 +51,8 @@ const Home = () => {
             desc: 'Agent portfolio based on State Graphs, RAG technique, and external search with Tavily',
             tags: ['LangGraph', 'Ollama', 'Tavily', 'QdrantDB', 'FastAPI', 'Docker'],
             icon: <Bot size={24} />,
-            url: "#"
+            url: "#",
+            production: true
         },
         {
             title: 'Video Movement Detector',
@@ -58,6 +60,23 @@ const Home = () => {
             tags: ['YOLO', 'OpenCV', 'MediaMTX', 'FFMPEG'],
             icon: <Eye size={24} />,
             url: null
+        },
+        {
+            title: 'FORMATIVA',
+            desc: 'SaaS platform covering the full training lifecycle, from course and student enablement to verifiable certification.',
+            tags: ['FastAPI', 'RabbitMQ', 'MinIO', 'Celery', 'PostgreSQL', 'Loki', 'Grafana', 'Sentry', 'nginx', 'ReactJS'],
+            icon: <GraduationCap size={24} />,
+            url: "https://formativa.com.co",
+            production: true
+        },
+        {
+            title: 'NEXO',
+            desc: 'Organizational integration system that consolidates dependencies, manages data, and connects it with its stakeholder population.',
+            tags: ['FastAPI', 'RabbitMQ', 'MinIO', 'Celery', 'PostGIS', 'Loki', 'Grafana', 'Sentry', 'nginx', 'ReactJS'],
+            icon: <Network size={24} />,
+            url: "https://nexo.cristhianquiza.com",
+            demoUrl: "https://acme.nexo.cristhianquiza.com",
+            production: true
         }
     ];
 
@@ -231,22 +250,35 @@ const Home = () => {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {projects.map((p, i) => (
                         <motion.div
                             key={i}
                             whileHover={{ y: -5 }}
-                            className="glass p-6 rounded-3xl border border-white/5 hover:border-neon-cyan/20 transition-all group h-full flex flex-col"
+                            className={`glass p-6 rounded-3xl transition-all group h-full flex flex-col ${p.production ? 'production-card' : 'border border-white/5 hover:border-neon-cyan/20'}`}
                         >
-                            <div className="flex justify-between items-start mb-6">
+                            <div className="flex justify-between items-start gap-3 mb-6">
                                 <div className="w-12 h-12 bg-neon-cyan/10 rounded-xl flex items-center justify-center text-neon-cyan border border-neon-cyan/10">
                                     {p.icon}
                                 </div>
-                                {p.url && (
-                                    <a href={p.url} target="_blank" rel="noreferrer" className="text-slate-500 hover:text-neon-cyan transition-colors">
-                                        <ExternalLink size={20} />
-                                    </a>
-                                )}
+                                <div className="flex items-center gap-2.5">
+                                    {p.production && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-emerald-300 text-[8px] font-bold uppercase tracking-widest">
+                                            <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span>
+                                            Production
+                                        </span>
+                                    )}
+                                    {p.url && (
+                                        <a href={p.url} target="_blank" rel="noreferrer" title="Live site" className="text-slate-500 hover:text-neon-cyan transition-colors">
+                                            <ExternalLink size={18} />
+                                        </a>
+                                    )}
+                                    {p.demoUrl && (
+                                        <a href={p.demoUrl} target="_blank" rel="noreferrer" title="Demo" className="text-slate-500 hover:text-neon-cyan transition-colors">
+                                            <PlayCircle size={18} />
+                                        </a>
+                                    )}
+                                </div>
                             </div>
                             <h3 className="text-xl font-bold text-white mb-3 group-hover:text-neon-cyan transition-colors">{p.title}</h3>
                             <p className="text-slate-400 text-xs mb-6 leading-relaxed flex-1">{p.desc}</p>
@@ -349,7 +381,7 @@ const Home = () => {
 
                             <div className="flex flex-wrap justify-center md:justify-start gap-6 pt-4">
                                 <div className="flex items-center gap-3 text-slate-300">
-                                    <Mail className="text-neon-cyan" size={20} /> crtquiza@gmail.com
+                                    <Mail className="text-neon-cyan" size={20} /> contacto@cristhianquiza.com
                                 </div>
                                 <div className="flex items-center gap-3 text-slate-300">
                                     <Linkedin className="text-neon-cyan" size={20} /> cristhianquiza

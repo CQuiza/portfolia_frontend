@@ -38,6 +38,20 @@
   .neon-border {
     @apply border border-neon-cyan/30 shadow-neon-cyan;
   }
+
+  .production-card {
+    border-color: rgba(0, 240, 255, 0.3);
+    box-shadow:
+      0 0 22px -8px rgba(0, 240, 255, 0.35),
+      inset 0 0 18px -14px rgba(0, 240, 255, 0.35);
+  }
+
+  .production-card:hover {
+    border-color: rgba(0, 240, 255, 0.55);
+    box-shadow:
+      0 0 30px -6px rgba(0, 240, 255, 0.45),
+      inset 0 0 22px -12px rgba(0, 240, 255, 0.45);
+  }
 }
 
 /* Custom Scrollbar Styles (non-tailwind for custom look) */
